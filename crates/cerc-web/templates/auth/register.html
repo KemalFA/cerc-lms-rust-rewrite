@@ -1,0 +1,127 @@
+{% extends "layouts/auth.html" %}
+
+{% block title %}Register | CERC LMS{% endblock %}
+
+{% block content %}
+<div class="flex flex-col items-center gap-4">
+  <div class="w-full max-w-md mx-auto rounded-xl border bg-card text-card-foreground shadow-sm">
+    <div class="flex flex-col space-y-1.5 p-6">
+      <h1 class="text-xl font-semibold leading-none tracking-tight">LMS Access Registration</h1>
+      <p class="text-sm text-muted-foreground">Fill in your details to access CERC LMS.</p>
+    </div>
+    <div class="p-6 pt-0">
+      {% if let Some(err) = error %}
+      <div class="mb-4 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">
+        {{ err }}
+      </div>
+      {% endif %}
+
+      <form method="post" action="/register" class="space-y-4">
+        <div class="grid gap-2">
+          <label for="name" class="text-sm font-medium leading-none">Full Name</label>
+          <input
+            id="name"
+            name="name"
+            type="text"
+            placeholder="John Doe"
+            value="{{ name }}"
+            minlength="3"
+            required
+            autocomplete="name"
+            class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          />
+        </div>
+
+        <div class="grid gap-2">
+          <label for="email" class="text-sm font-medium leading-none">Email</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            placeholder="email@example.com"
+            value="{{ email }}"
+            required
+            autocomplete="email"
+            class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          />
+        </div>
+
+        <div class="grid gap-2">
+          <label for="nim" class="text-sm font-medium leading-none">NIM</label>
+          <input
+            id="nim"
+            name="nim"
+            type="text"
+            inputmode="numeric"
+            placeholder="2112012..."
+            value="{{ nim }}"
+            minlength="5"
+            required
+            class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          />
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div class="grid gap-2">
+            <label for="generation" class="text-sm font-medium leading-none">Generation</label>
+            <input
+              id="generation"
+              name="generation"
+              type="number"
+              min="1990"
+              max="2100"
+              placeholder="2024"
+              value="{{ generation }}"
+              required
+              class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            />
+          </div>
+
+          <div class="grid gap-2">
+            <label for="division" class="text-sm font-medium leading-none">Select Division</label>
+            <select
+              id="division"
+              name="division"
+              required
+              class="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            >
+              <option value="" disabled {% if selected_division.is_empty() %}selected{% endif %}>Division</option>
+              {% for div in divisions %}
+              <option value="{{ div.as_str() }}" {% if selected_division == div.as_str() %}selected{% endif %}>
+                {{ div.as_str() }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="grid gap-2">
+          <label for="password" class="text-sm font-medium leading-none">Password</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            placeholder="******"
+            minlength="8"
+            required
+            autocomplete="new-password"
+            class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          />
+        </div>
+
+        <button
+          type="submit"
+          class="inline-flex h-9 w-full items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-xs transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring cursor-pointer"
+        >
+          Register Now
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="text-sm text-muted-foreground">
+    Already have an account?
+    <a href="/login" class="text-primary hover:underline">Login here</a>
+  </div>
+</div>
+{% endblock %}

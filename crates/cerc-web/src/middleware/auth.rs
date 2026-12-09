@@ -30,9 +30,16 @@ pub async fn auth_context_layer(
     next.run(req).await
 }
 
-async fn resolve_session(_state: &AppState, _headers: &HeaderMap) -> Option<AuthUser> {
-    // Wave 0 skeleton: Slice 1A implements signed cookie verification + single joined SQL query.
-    None
+async fn resolve_session(state: &AppState, headers: &HeaderMap) -> Option<AuthUser> {
+    let token =
+        crate::services::cookie::extract_session_token(headers, &state.config.auth_secret)?;
+    match cerc_db::auth_repo::find_auth_user_by_token(&state.db, &token).await {
+        Ok(user) => user,
+        Err(err) => {
+            tracing::warn!(error = %err, "failed to resolve session from database");
+            None
+        }
+    }
 }
 
 /// Optional authenticated user (never redirects; suitable for `/login`, `/register`, `/api/s3/file/*`).

@@ -8,6 +8,10 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(__dirname, "frontend/src/main.ts"),
+        uploader: resolve(__dirname, "frontend/src/uploader.ts"),
+        "tiptap-editor": resolve(__dirname, "frontend/src/tiptap-editor.ts"),
+        dnd: resolve(__dirname, "frontend/src/dnd.ts"),
+        charts: resolve(__dirname, "frontend/src/charts.ts"),
       },
       output: {
         entryFileNames: "[name].js",

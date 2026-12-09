@@ -1,0 +1,94 @@
+{% extends "layouts/pending.html" %}
+
+{% block title %}Pilih Kurikulum | CERC LMS{% endblock %}
+
+{% block content %}
+{% if no_division %}
+<div class="p-8 text-center">
+  <h1 class="text-2xl font-bold text-destructive">Akses Ditolak</h1>
+  <p class="mt-2 text-muted-foreground">
+    Akun Anda tidak memiliki divisi yang valid. Hubungi administrator.
+  </p>
+  <form method="post" action="/logout" class="mt-6 inline-block">
+    <button
+      type="submit"
+      class="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium shadow-xs hover:bg-accent hover:text-accent-foreground cursor-pointer"
+    >
+      Logout
+    </button>
+  </form>
+</div>
+{% else %}
+<div class="container w-full space-y-8 py-10">
+  <div class="space-y-2 text-center">
+    <h1 class="text-3xl font-bold tracking-tight">Pilih Jalur Pembelajaran</h1>
+    <p class="text-muted-foreground">
+      Berdasarkan divisi <strong>{{ division_label }}</strong>, berikut adalah kurikulum yang tersedia untuk Anda.
+    </p>
+  </div>
+
+  {% if let Some(err) = error %}
+  <div class="mx-auto max-w-lg rounded-md border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive" role="alert">
+    {{ err }}
+  </div>
+  {% endif %}
+
+  {% if curricula.is_empty() %}
+  <div class="rounded-lg border border-dashed p-12 text-center">
+    <h3 class="text-lg font-medium">Belum Ada Kurikulum</h3>
+    <p class="mt-1 text-muted-foreground">
+      Admin belum menambahkan kurikulum untuk divisi ini. Silakan cek lagi nanti.
+    </p>
+  </div>
+  {% else %}
+  <div class="flex w-full flex-wrap justify-center gap-6">
+    {% for curriculum in curricula %}
+    <div class="flex w-full flex-col rounded-xl border bg-card text-card-foreground shadow-sm md:max-w-lg">
+      <div class="flex flex-col space-y-1.5 p-6">
+        <div class="mb-2 flex items-center justify-between">
+          <span class="inline-flex w-fit items-center rounded-md border px-2.5 py-0.5 text-xs font-semibold">
+            {{ curriculum.course_count }} Courses
+          </span>
+        </div>
+        <h2 class="text-xl font-semibold leading-none tracking-tight">{{ curriculum.title }}</h2>
+        <p class="line-clamp-2 text-sm text-muted-foreground">{{ curriculum.slug }}</p>
+      </div>
+
+      <div class="flex-1 space-y-4 p-6 pt-0">
+        <p class="text-sm text-muted-foreground">{{ curriculum.description }}</p>
+
+        <details class="w-full rounded-md border px-3 py-2">
+          <summary class="cursor-pointer text-sm font-medium">
+            Lihat Daftar Course ({{ curriculum.courses.len() }})
+          </summary>
+          <ul class="mt-2 space-y-2 pl-2 text-sm text-muted-foreground">
+            {% for item in curriculum.courses %}
+            <li class="flex items-start gap-2">
+              <span class="mt-0.5 min-w-[20px] text-xs text-muted-foreground/70">
+                {% if let Some(ord) = item.order %}{{ ord }}{% else %}{{ loop.index }}{% endif %}.
+              </span>
+              <span>{{ item.course_title }}</span>
+            </li>
+            {% endfor %}
+          </ul>
+        </details>
+      </div>
+
+      <div class="p-6 pt-0">
+        <form method="post" action="/select-curriculum">
+          <input type="hidden" name="curriculum_id" value="{{ curriculum.id }}" />
+          <button
+            type="submit"
+            class="inline-flex h-9 w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-xs transition-colors hover:bg-primary/90 cursor-pointer"
+          >
+            Pilih Kurikulum Ini
+          </button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

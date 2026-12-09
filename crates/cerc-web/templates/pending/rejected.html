@@ -1,0 +1,49 @@
+{% extends "layouts/pending.html" %}
+
+{% block title %}Pendaftaran Ditolak | CERC LMS{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-center py-8">
+  <div class="w-full max-w-md rounded-xl border border-red-200 bg-card text-center text-card-foreground shadow-lg dark:border-red-900">
+    <div class="flex flex-col items-center gap-4 p-6 pb-2">
+      <div class="flex size-16 items-center justify-center rounded-full bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-500">
+        <svg xmlns="http://www.w3.org/2000/svg" class="size-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>
+      </div>
+      <div class="space-y-1">
+        <h1 class="text-2xl font-bold text-red-700 dark:text-red-500">Pendaftaran Ditolak</h1>
+        <p class="text-base text-muted-foreground">
+          Mohon maaf, pendaftaran akun Anda tidak dapat kami setujui.
+        </p>
+      </div>
+    </div>
+
+    <div class="p-6">
+      <div class="rounded-md bg-muted p-4 text-left text-sm text-muted-foreground">
+        <p class="mb-2">
+          Admin telah meninjau data pendaftaran Anda dan memutuskan untuk menolak permintaan akses ini.
+        </p>
+        <p>Kemungkinan penyebab:</p>
+        <ul class="mt-1 ml-1 list-inside list-disc space-y-1">
+          <li>Data diri (NIM/Nama) tidak valid.</li>
+          <li>Divisi yang dipilih tidak sesuai.</li>
+          <li>Kuota anggota sudah terpenuhi.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-2 p-6 pt-0">
+      <form method="post" action="/logout" class="w-full">
+        <button
+          type="submit"
+          class="inline-flex h-9 w-full items-center justify-center gap-2 rounded-md border border-input bg-background px-4 py-2 text-sm font-medium shadow-xs transition-colors hover:bg-accent hover:text-accent-foreground cursor-pointer"
+        >
+          Logout
+        </button>
+      </form>
+      <p class="mt-4 text-xs text-muted-foreground">
+        Jika Anda merasa ini kesalahan, silakan hubungi admin divisi terkait.
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}
