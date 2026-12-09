@@ -31,7 +31,8 @@ pub struct LessonExportInput {
 pub fn render_prosemirror_html(raw: Option<&str>) -> String {
     match raw {
         Some(text) if !text.trim().is_empty() => {
-            format!("<p>{}</p>", html_escape::encode_text(text))
+            let html = format!("<p>{}</p>", html_escape::encode_text(text));
+            ammonia::clean(&html)
         }
         _ => String::new(),
     }

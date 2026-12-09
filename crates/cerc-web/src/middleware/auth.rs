@@ -1,6 +1,6 @@
 use axum::extract::{FromRequestParts, Request, State};
 use axum::http::request::Parts;
-use axum::http::Uri;
+use axum::http::{HeaderMap, Uri};
 use axum::middleware::Next;
 use axum::response::Response;
 use cerc_domain::rbac::{
@@ -17,20 +17,20 @@ use crate::state::AppState;
 pub struct AuthContext(pub Option<AuthUser>);
 
 /// Resolves the current session once per request and stores it in request extensions.
-/// Slice 1A wires cookie parsing + `cerc_db::auth_repo::find_auth_user_by_token` inside `resolve_session`.
+/// Slice 1A wires signed cookie parsing + `cerc_db::auth_repo::find_auth_user_by_token` inside `resolve_session`.
 pub async fn auth_context_layer(
     State(state): State<AppState>,
     mut req: Request,
     next: Next,
 ) -> Response {
     if req.extensions().get::<AuthContext>().is_none() {
-        let user = resolve_session(&state, &req).await;
+        let user = resolve_session(&state, req.headers()).await;
         req.extensions_mut().insert(AuthContext(user));
     }
     next.run(req).await
 }
 
-async fn resolve_session(_state: &AppState, _req: &Request) -> Option<AuthUser> {
+async fn resolve_session(_state: &AppState, _headers: &HeaderMap) -> Option<AuthUser> {
     // Wave 0 skeleton: Slice 1A implements signed cookie verification + single joined SQL query.
     None
 }
