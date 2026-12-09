@@ -10,8 +10,6 @@ resolver = "2"
 [workspace.package]
 edition = "2021"
 version = "0.1.0"
-license = "UNLICENSED"
-publish = false
 
 [workspace.dependencies]
 tokio = { version = "1", features = ["full"] }

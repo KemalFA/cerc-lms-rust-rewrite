@@ -1,4 +1,4 @@
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use validator::Validate;
 
 use crate::enums::{CourseStatus, CurriculumCourseType, Division, Role, SubmissionType, UserStatus};
@@ -95,7 +95,7 @@ pub struct UpdateCurriculumStructureInput {
     pub items: Vec<CurriculumStructureItemInput>,
 }
 
-#[derive(Debug, Deserialize, Validate)]
+#[derive(Debug, Deserialize, Serialize, Validate)]
 pub struct SubmissionLinkInput {
     #[validate(length(min = 1, max = 100, message = "Label must be 1-100 characters"))]
     pub label: String,
