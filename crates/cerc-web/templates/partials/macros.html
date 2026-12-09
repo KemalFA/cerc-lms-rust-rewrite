@@ -1,0 +1,15 @@
+{% macro division_badge(label, badge_classes) %}
+<span class="inline-flex items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-medium {{ badge_classes }}">
+  {{ label }}
+</span>
+{% endmacro %}
+
+{% macro empty_state(title, description, href, button_text) %}
+<div class="flex h-full flex-1 flex-col items-center justify-center rounded-md border border-dashed p-8 text-center">
+  <h2 class="text-xl font-semibold">{{ title }}</h2>
+  <p class="mb-6 mt-2 text-center text-sm text-muted-foreground">{{ description }}</p>
+  <a href="{{ href }}" class="inline-flex items-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+    {{ button_text }}
+  </a>
+</div>
+{% endmacro %}

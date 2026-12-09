@@ -1,0 +1,11 @@
+[package]
+name = "cerc-richtext"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+ammonia.workspace = true
+cerc-domain = { path = "../cerc-domain" }
+html-escape.workspace = true
+serde.workspace = true
+serde_json.workspace = true

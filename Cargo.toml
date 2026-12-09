@@ -1,0 +1,50 @@
+[workspace]
+members = [
+    "crates/cerc-domain",
+    "crates/cerc-richtext",
+    "crates/cerc-db",
+    "crates/cerc-web",
+]
+resolver = "2"
+
+[workspace.package]
+edition = "2021"
+version = "0.1.0"
+license = "UNLICENSED"
+publish = false
+
+[workspace.dependencies]
+tokio = { version = "1", features = ["full"] }
+axum = { version = "0.8", features = ["macros"] }
+axum-extra = { version = "0.10", features = ["cookie", "cookie-signed", "query"] }
+tower = "0.5"
+tower-http = { version = "0.6", features = ["trace", "compression-gzip", "fs", "limit", "set-header", "cors", "request-id"] }
+askama = "0.13"
+sqlx = { version = "0.8", features = ["postgres", "runtime-tokio", "tls-rustls", "chrono", "uuid", "macros", "migrate"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+validator = { version = "0.20", features = ["derive"] }
+thiserror = "2"
+anyhow = "1"
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+dotenvy = "0.15"
+moka = { version = "0.12", features = ["future"] }
+aws-config = { version = "1", features = ["behavior-version-latest"] }
+aws-sdk-s3 = "1"
+ammonia = "4"
+html-escape = "0.2"
+scrypt = "0.11"
+argon2 = "0.5"
+hmac = "0.12"
+sha2 = "0.10"
+hex = "0.4"
+base64 = "0.22"
+subtle = "2"
+rand = "0.8"
+governor = "0.8"
+bytes = "1"
+http = "1"
+futures = "0.3"

@@ -1,0 +1,10 @@
+[package]
+name = "cerc-db"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+cerc-domain = { path = "../cerc-domain" }
+chrono.workspace = true
+sqlx.workspace = true
+uuid.workspace = true

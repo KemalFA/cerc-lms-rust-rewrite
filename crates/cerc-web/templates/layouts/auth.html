@@ -1,0 +1,19 @@
+{% extends "layouts/base.html" %}
+
+{% block body %}
+<div class="relative flex min-h-svh flex-col items-center justify-center p-4">
+  <div class="flex w-full max-w-sm flex-col gap-6">
+    <a class="flex items-center gap-2 self-center font-bold" href="/">
+      <img src="/Logo-CERC-presspadding.webp" width="32" height="32" alt="Logo" />
+      CERC LMS
+    </a>
+    {% block content %}{% endblock %}
+    <div class="text-balance text-center text-xs text-muted-foreground">
+      By clicking continue, you agree to our
+      <span class="hover:text-primary hover:underline">Terms of service</span>
+      and
+      <span class="hover:text-primary hover:underline">Privacy Policy</span>.
+    </div>
+  </div>
+</div>
+{% endblock %}
