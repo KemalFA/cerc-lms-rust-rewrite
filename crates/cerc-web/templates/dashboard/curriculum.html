@@ -1,0 +1,92 @@
+{% extends "layouts/app_shell.html" %}
+
+{% block title %}My Curriculum · CERC LMS{% endblock %}
+
+{% block content %}
+<div class="flex flex-col space-y-4">
+  <div class="flex flex-col gap-1">
+    <h1 class="text-2xl font-bold tracking-tight">Curriculum Roadmap</h1>
+    <p class="text-muted-foreground">
+      Follow the learning path step-by-step. Complete courses to unlock the next stages.
+    </p>
+  </div>
+
+  {% if has_items %}
+  <section class="w-full py-8">
+    <div class="container px-4 md:px-6">
+      <div class="relative max-w-3xl">
+        <div class="absolute left-4 top-4 h-[calc(100%-2rem)] w-0.5 bg-muted md:left-6"></div>
+
+        {% for item in items %}
+        <div class="relative mb-8 pl-12 md:pl-16">
+          <div class="absolute left-0 top-6 flex h-8 w-8 -translate-x-0.5 items-center justify-center rounded-full border-4 border-background md:left-2 {% if item.locked %}bg-muted text-muted-foreground{% else %}bg-primary text-primary-foreground shadow-sm{% endif %}">
+            <div class="h-2 w-2 rounded-full bg-current"></div>
+          </div>
+
+          <h4 class="mb-2 text-sm font-semibold text-muted-foreground">#{{ item.order }} Course</h4>
+
+          {% if item.locked %}
+          <div class="pointer-events-none select-none opacity-60 grayscale filter">
+          {% else %}
+          <a href="{{ item.href }}" class="group block transition-all">
+          {% endif %}
+            <div class="overflow-hidden rounded-xl border border-border/60 bg-card text-card-foreground">
+              <div class="flex flex-col sm:flex-row">
+                <div class="relative h-48 w-full shrink-0 overflow-hidden bg-muted sm:h-auto sm:w-48">
+                  {% if let Some(url) = item.thumbnail_url %}
+                  <img src="{{ url }}" alt="{{ item.title }}" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110" />
+                  {% else %}
+                  <div class="flex h-full w-full items-center justify-center text-4xl text-muted-foreground/30">📘</div>
+                  {% endif %}
+                </div>
+
+                <div class="flex flex-1 items-center justify-between p-4 sm:p-6">
+                  <div class="space-y-2 pr-4">
+                    <h3 class="line-clamp-2 text-lg font-bold leading-tight tracking-tight text-card-foreground">
+                      {{ item.title }}
+                    </h3>
+                    <span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium">
+                      {{ item.status_label }}
+                    </span>
+                    <p class="text-xs text-muted-foreground">{{ item.completed_lessons }}/{{ item.total_lessons }} lessons</p>
+                  </div>
+
+                  <div class="shrink-0 pr-4">
+                    {% if item.completed %}
+                    <span class="text-3xl text-green-500">✓</span>
+                    {% else %}
+                    {% if item.locked %}
+                    <span class="text-3xl text-muted-foreground/50">🔒</span>
+                    {% else %}
+                    <span class="text-3xl text-primary">▶</span>
+                    {% endif %}
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+            </div>
+          {% if item.locked %}
+          </div>
+          {% else %}
+          </a>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% else %}
+  <div class="flex h-[calc(100vh-200px)] items-center justify-center p-8">
+    <div class="flex h-full flex-1 flex-col items-center justify-center rounded-md border border-dashed p-8 text-center">
+      <h2 class="text-xl font-semibold">No Curriculum Found</h2>
+      <p class="mb-6 mt-2 text-center text-sm text-muted-foreground">
+        It seems this curriculum doesn't have any courses yet. Please contact your admin.
+      </p>
+      <a href="/dashboard" class="inline-flex items-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+        Back to Dashboard
+      </a>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

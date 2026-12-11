@@ -1,0 +1,8 @@
+{% if is_admin %}
+<div id="division-tabs" hx-swap-oob="outerHTML">
+  {% include "partials/leaderboard/division_tabs.html" %}
+</div>
+{% endif %}
+<div class="p-4">
+  {% include "partials/leaderboard/table.html" %}
+</div>

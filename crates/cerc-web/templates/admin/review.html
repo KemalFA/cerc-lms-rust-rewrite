@@ -1,0 +1,199 @@
+{% extends "layouts/app_shell.html" %}
+{% import "partials/macros.html" as m %}
+
+{% block title %}Review Submission | CERC LMS{% endblock %}
+
+{% block content %}
+<div class="space-y-4">
+  <div class="flex flex-col gap-1">
+    <h1 class="text-2xl font-bold tracking-tight">Review Submission</h1>
+    <p class="text-muted-foreground">
+      Submission yang menunggu review dari user di divisi Anda.
+    </p>
+  </div>
+
+  {% if graded %}
+  <div class="rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+    Review berhasil disimpan dan poin telah ditambahkan.
+  </div>
+  {% endif %}
+
+  {% if let Some(message) = error %}
+  <div class="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">
+    {{ message }}
+  </div>
+  {% endif %}
+
+  <div class="flex flex-col gap-3 rounded-xl border bg-card p-4 text-card-foreground shadow-sm sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex flex-wrap items-center gap-2 text-sm">
+      <span class="text-muted-foreground">Status:</span>
+      <a href="/admin/review?status=ALL&sort={{ sort }}" class="rounded-md border px-3 py-1.5 {% if status_filter.as_str() == "ALL" %}bg-primary text-primary-foreground{% else %}hover:bg-accent{% endif %}">
+        Semua
+      </a>
+      <a href="/admin/review?status=PENDING&sort={{ sort }}" class="rounded-md border px-3 py-1.5 {% if status_filter.as_str() == "PENDING" %}bg-primary text-primary-foreground{% else %}hover:bg-accent{% endif %}">
+        Pending
+      </a>
+      <a href="/admin/review?status=REVIEWED&sort={{ sort }}" class="rounded-md border px-3 py-1.5 {% if status_filter.as_str() == "REVIEWED" %}bg-primary text-primary-foreground{% else %}hover:bg-accent{% endif %}">
+        Reviewed
+      </a>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2 text-sm">
+      <span class="text-muted-foreground">Urutkan:</span>
+      <a href="/admin/review?status={{ status_filter }}&sort=desc" class="rounded-md border px-3 py-1.5 {% if sort.as_str() == "desc" %}bg-primary text-primary-foreground{% else %}hover:bg-accent{% endif %}">
+        Terbaru
+      </a>
+      <a href="/admin/review?status={{ status_filter }}&sort=asc" class="rounded-md border px-3 py-1.5 {% if sort.as_str() == "asc" %}bg-primary text-primary-foreground{% else %}hover:bg-accent{% endif %}">
+        Terlama
+      </a>
+    </div>
+  </div>
+
+  <div class="rounded-xl border bg-card text-card-foreground shadow-sm">
+    <div class="p-4">
+      {% if submissions.is_empty() %}
+      {% call m::empty_state("Tidak ada submission", "Belum ada submission yang perlu direview untuk filter ini.", "/admin/review?status=ALL", "Lihat Semua") %}
+      {% else %}
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b text-left text-xs uppercase tracking-wide text-muted-foreground">
+              <th class="whitespace-nowrap py-2 pl-2 pr-3">Tanggal</th>
+              <th class="py-2 pr-3">Student</th>
+              <th class="py-2 pr-3 text-center">Divisi</th>
+              <th class="py-2 pr-3">Submission</th>
+              <th class="py-2 pr-3 text-center">Tipe</th>
+              <th class="py-2 pr-3 text-center">Status</th>
+              <th class="py-2 pr-2">Review</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in submissions %}
+            <tr class="border-b align-top last:border-0">
+              <td class="whitespace-nowrap py-3 pl-2 pr-3 text-muted-foreground">{{ row.date_label }}</td>
+              <td class="max-w-[180px] py-3 pr-3">
+                <p class="font-medium">{{ row.student_name }}</p>
+                <p class="text-xs text-muted-foreground">{{ row.student_email }}</p>
+                <p class="text-xs text-muted-foreground">
+                  {% if let Some(nim) = row.student_nim %}NIM: {{ nim }}{% else %}NIM: -{% endif %}
+                </p>
+                <p class="text-xs text-muted-foreground">
+                  {% if let Some(generation) = row.student_generation %}Angkatan: {{ generation }}{% else %}Angkatan: -{% endif %}
+                </p>
+              </td>
+              <td class="py-3 pr-3 text-center">
+                {% call m::division_badge(row.division_label.as_str(), row.division_classes.as_str()) %}
+              </td>
+              <td class="max-w-[260px] py-3 pr-3">
+                <p class="font-medium">{{ row.title }}</p>
+                {% if let Some(description) = row.description %}
+                <p class="mt-1 line-clamp-2 text-xs text-muted-foreground">{{ description }}</p>
+                {% endif %}
+                {% if let Some(course) = row.course_title %}
+                <p class="mt-1 text-xs text-muted-foreground">{{ course }}</p>
+                {% endif %}
+                {% if row.links.is_empty() %}
+                <p class="mt-1 text-xs text-muted-foreground">Tidak ada link.</p>
+                {% else %}
+                <div class="mt-1 flex flex-wrap gap-x-3 gap-y-1">
+                  {% for link in row.links %}
+                  <a
+                    href="{{ link.url }}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-xs text-primary hover:underline"
+                  >
+                    {{ link.label }} ↗
+                  </a>
+                  {% endfor %}
+                </div>
+                {% endif %}
+              </td>
+              <td class="py-3 pr-3 text-center">
+                <span class="inline-flex items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-medium {{ row.type_class }}">
+                  {{ row.type_label }}
+                </span>
+              </td>
+              <td class="py-3 pr-3 text-center">
+                <span class="inline-flex items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-medium {{ row.status_class }}">
+                  {{ row.status_label }}
+                </span>
+                {% if let Some(score) = row.score %}
+                <p class="mt-1 text-sm font-semibold">{{ score }}<span class="text-xs font-normal text-muted-foreground">/100</span></p>
+                {% endif %}
+              </td>
+              <td class="py-3 pr-2">
+                {% if row.is_pending %}
+                <form method="post" action="/admin/review/{{ row.id }}/grade" class="w-56 space-y-2">
+                  <div class="space-y-1">
+                    <label for="score-{{ row.id }}" class="text-xs font-medium">Skor (0-100)</label>
+                    <input
+                      id="score-{{ row.id }}"
+                      name="score"
+                      type="number"
+                      min="0"
+                      max="100"
+                      required
+                      class="w-full rounded-md border bg-background px-2 py-1 text-sm outline-none focus:border-primary"
+                    />
+                  </div>
+                  <div class="space-y-1">
+                    <label for="feedback-{{ row.id }}" class="text-xs font-medium">Feedback</label>
+                    <textarea
+                      id="feedback-{{ row.id }}"
+                      name="feedback"
+                      rows="2"
+                      required
+                      maxlength="2000"
+                      placeholder="Feedback untuk user..."
+                      class="w-full rounded-md border bg-background px-2 py-1 text-sm outline-none focus:border-primary"
+                    ></textarea>
+                  </div>
+                  <button
+                    type="submit"
+                    class="inline-flex w-full cursor-pointer items-center justify-center rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90"
+                  >
+                    Simpan Review
+                  </button>
+                </form>
+                {% else %}
+                <div class="space-y-1 text-xs">
+                  {% if let Some(feedback) = row.feedback %}
+                  <p class="whitespace-pre-wrap text-muted-foreground">{{ feedback }}</p>
+                  {% endif %}
+                  {% if let Some(reviewer) = row.reviewer_name %}
+                  <p class="text-muted-foreground">oleh <span class="font-medium">{{ reviewer }}</span></p>
+                  {% endif %}
+                </div>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if meta.total_pages > 1 %}
+      <div class="mt-4 flex flex-col gap-2 border-t pt-4 text-sm sm:flex-row sm:items-center sm:justify-between">
+        <span class="text-muted-foreground">
+          Halaman {{ meta.page }} dari {{ meta.total_pages }} · {{ meta.total }} submission
+        </span>
+        <div class="flex gap-2">
+          {% if has_prev %}
+          <a href="/admin/review?status={{ status_filter }}&sort={{ sort }}&page={{ prev_page }}" class="rounded-md border px-3 py-1.5 hover:bg-accent">
+            Sebelumnya
+          </a>
+          {% endif %}
+          {% if has_next %}
+          <a href="/admin/review?status={{ status_filter }}&sort={{ sort }}&page={{ next_page }}" class="rounded-md border px-3 py-1.5 hover:bg-accent">
+            Berikutnya
+          </a>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

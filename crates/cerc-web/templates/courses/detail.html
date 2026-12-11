@@ -1,0 +1,99 @@
+{% extends "layouts/app_shell.html" %}
+
+{% block title %}{{ course_title }} · CERC LMS{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-6xl py-6">
+  {% if completed %}
+  <div class="mb-6 rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+    🎉 Selamat! Kamu telah menyelesaikan kursus ini.
+  </div>
+  {% endif %}
+
+  <div class="grid grid-cols-1 gap-10 lg:grid-cols-3">
+    <div class="space-y-8 lg:col-span-2">
+      <div>
+        <h1 class="mb-4 text-3xl font-bold tracking-tight">{{ course_title }}</h1>
+        <div class="prose prose-sm max-w-none text-lg leading-relaxed text-muted-foreground dark:prose-invert">
+          {{ description_html|safe }}
+        </div>
+      </div>
+
+      <hr class="border-border" />
+
+      <div class="space-y-4">
+        <h2 class="flex items-center gap-2 text-xl font-semibold">
+          <span class="text-primary">📖</span>
+          Lessons
+        </h2>
+        <div class="space-y-2">
+          {% for chapter in chapters %}
+          <details class="group rounded-lg border">
+            <summary class="cursor-pointer list-none p-3 text-base font-medium">
+              {{ chapter.title }}
+            </summary>
+            <ul class="space-y-2 px-4 pb-4">
+              {% for lesson in chapter.lessons %}
+              <li class="flex items-center gap-2 text-sm text-muted-foreground">
+                <span class="text-xs">🔒</span>
+                {{ lesson.title }}
+              </li>
+              {% endfor %}
+            </ul>
+          </details>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="lg:col-span-1">
+      <div class="sticky top-24 overflow-hidden rounded-xl border-2 border-primary/10 shadow-lg">
+        <div class="relative aspect-video w-full overflow-hidden bg-muted">
+          {% if let Some(url) = thumbnail_url %}
+          <img src="{{ url }}" alt="{{ course_title }}" class="h-full w-full object-cover" />
+          {% else %}
+          <div class="flex h-full w-full items-center justify-center text-4xl text-muted-foreground/30">📘</div>
+          {% endif %}
+        </div>
+
+        <div class="space-y-4 p-6">
+          <span class="inline-flex items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-medium {{ division_classes }}">
+            {{ division_label }}
+          </span>
+          <div>
+            <h2 class="text-lg font-semibold leading-none tracking-tight">{{ course_title }}</h2>
+            <p class="mt-2 text-sm text-muted-foreground">{{ small_description }}</p>
+          </div>
+
+          <div class="flex items-center justify-between text-sm">
+            <span class="text-muted-foreground">Total Lessons</span>
+            <span class="font-semibold">{{ total_lessons }} Lessons</span>
+          </div>
+
+          <hr class="border-border" />
+
+          {% if is_enrolled %}
+          {% if let Some(lesson_id) = continue_lesson_id %}
+          <a href="/dashboard/courses/{{ course_slug }}/learn/{{ lesson_id }}" class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-base font-semibold text-primary-foreground hover:bg-primary/90">
+            <span>▶</span>
+            Lanjutkan Belajar
+          </a>
+          {% else %}
+          <button type="button" disabled class="inline-flex w-full items-center justify-center rounded-lg bg-secondary px-4 py-3 text-base font-semibold text-secondary-foreground opacity-70">
+            Materi Belum Tersedia
+          </button>
+          {% endif %}
+          {% else %}
+          <form method="post" action="/dashboard/courses/{{ course_slug }}/enroll">
+            <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-base font-semibold text-primary-foreground hover:bg-primary/90 cursor-pointer">
+              Mulai Belajar Sekarang
+              <span>→</span>
+            </button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

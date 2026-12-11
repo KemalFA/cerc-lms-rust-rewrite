@@ -1,0 +1,13 @@
+<div class="flex flex-wrap items-center gap-2">
+  {% for tab in divisions %}
+  <a
+    href="/admin/leaderboard/division?division={{ tab.value }}"
+    hx-get="/admin/leaderboard/division?division={{ tab.value }}"
+    hx-target="#division-leaderboard"
+    hx-swap="innerHTML"
+    class="rounded-md border px-3 py-1.5 text-sm font-medium transition-colors {% if tab.active %}border-primary bg-primary text-primary-foreground{% else %}text-muted-foreground hover:bg-accent hover:text-foreground{% endif %}"
+  >
+    {{ tab.label }}
+  </a>
+  {% endfor %}
+</div>

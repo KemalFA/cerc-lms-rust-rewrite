@@ -1,0 +1,213 @@
+{% extends "layouts/app_shell.html" %}
+{% import "partials/macros.html" as m %}
+
+{% block title %}Submission | CERC LMS{% endblock %}
+
+{% block content %}
+<div class="space-y-4">
+  <div class="flex flex-col gap-1">
+    <h1 class="text-2xl font-bold tracking-tight">Submission</h1>
+    <p class="text-muted-foreground">Kirim tugas atau project Anda untuk mendapatkan poin.</p>
+  </div>
+
+  {% if created %}
+  <div class="rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+    Submission berhasil dibuat dan sedang menunggu review.
+  </div>
+  {% endif %}
+
+  {% if let Some(message) = error %}
+  <div class="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">
+    {{ message }}
+  </div>
+  {% endif %}
+
+  <div id="create-submission" class="rounded-xl border bg-card text-card-foreground shadow-sm">
+    <div class="border-b p-4">
+      <h2 class="text-lg font-semibold">Buat Submission</h2>
+      <p class="text-sm text-muted-foreground">
+        Pilih Task untuk tugas course (wajib terdaftar) atau Project untuk karya independen.
+      </p>
+    </div>
+
+    <form method="post" action="/dashboard/submission" class="space-y-4 p-4">
+      <div class="grid gap-4 md:grid-cols-2">
+        <div class="space-y-1.5">
+          <label for="title" class="text-sm font-medium">Judul</label>
+          <input
+            id="title"
+            name="title"
+            type="text"
+            required
+            maxlength="200"
+            placeholder="Masukkan judul submission"
+            class="w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
+          />
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="type" class="text-sm font-medium">Tipe Submission</label>
+          <select
+            id="type"
+            name="type"
+            class="w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
+          >
+            <option value="TASK">Task (Tugas Course)</option>
+            <option value="PROJECT">Project (Independen)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="course_id" class="text-sm font-medium">Course</label>
+        <select
+          id="course_id"
+          name="course_id"
+          class="w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
+        >
+          <option value="">— Tidak ada —</option>
+          {% for course in enrolled_courses %}
+          <option value="{{ course.id }}">{{ course.title }}</option>
+          {% endfor %}
+        </select>
+        <p class="text-xs text-muted-foreground">
+          Wajib dipilih untuk Task. Project tidak memerlukan course.
+        </p>
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="description" class="text-sm font-medium">Deskripsi (Opsional)</label>
+        <textarea
+          id="description"
+          name="description"
+          rows="3"
+          maxlength="1000"
+          placeholder="Jelaskan submission Anda"
+          class="w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
+        ></textarea>
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="links" class="text-sm font-medium">Link</label>
+        <textarea
+          id="links"
+          name="links"
+          rows="4"
+          required
+          placeholder="GitHub | https://github.com/username/repo&#10;Deploy | https://example.com"
+          class="w-full rounded-md border bg-background px-3 py-2 font-mono text-sm outline-none focus:border-primary"
+        ></textarea>
+        <p class="text-xs text-muted-foreground">
+          Satu link per baris: Label | URL (contoh: GitHub | https://github.com/...). Maksimal 10 link.
+        </p>
+      </div>
+
+      <div class="flex justify-end">
+        <button
+          type="submit"
+          class="inline-flex cursor-pointer items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+        >
+          Kirim Submission
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div class="rounded-xl border bg-card text-card-foreground shadow-sm">
+    <div class="p-4">
+      {% if submissions.is_empty() %}
+      {% call m::empty_state("Belum ada submission", "Klik tombol di atas untuk membuat submission baru dan mulai mengumpulkan poin.", "#create-submission", "Buat Submission") %}
+      {% else %}
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b text-left text-xs uppercase tracking-wide text-muted-foreground">
+              <th class="whitespace-nowrap py-2 pl-2 pr-3">Tanggal</th>
+              <th class="py-2 pr-3">Judul</th>
+              <th class="py-2 pr-3">Course</th>
+              <th class="py-2 pr-3 text-center">Tipe</th>
+              <th class="py-2 pr-3 text-center">Status</th>
+              <th class="py-2 pr-2">Link</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in submissions %}
+            <tr id="submission-{{ row.id }}" class="border-b align-top last:border-0">
+              <td class="whitespace-nowrap py-3 pl-2 pr-3 text-muted-foreground">{{ row.date_label }}</td>
+              <td class="max-w-[260px] py-3 pr-3">
+                <p class="font-medium">{{ row.title }}</p>
+                {% if let Some(description) = row.description %}
+                <p class="mt-1 line-clamp-2 text-xs text-muted-foreground">{{ description }}</p>
+                {% endif %}
+                {% if let Some(feedback) = row.feedback %}
+                <p class="mt-1 text-xs text-muted-foreground">Feedback: {{ feedback }}</p>
+                {% endif %}
+                {% if let Some(reviewer) = row.reviewer_name %}
+                <p class="mt-1 text-xs text-muted-foreground">Reviewer: {{ reviewer }}</p>
+                {% endif %}
+              </td>
+              <td class="max-w-[180px] py-3 pr-3">
+                {% if let Some(course) = row.course_title %}
+                <span class="line-clamp-1" title="{{ course }}">{{ course }}</span>
+                {% else %}
+                <span class="text-muted-foreground">-</span>
+                {% endif %}
+              </td>
+              <td class="py-3 pr-3 text-center">
+                <span class="inline-flex items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-medium {{ row.type_class }}">
+                  {{ row.type_label }}
+                </span>
+              </td>
+              <td class="py-3 pr-3 text-center">
+                <span class="inline-flex items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-medium {{ row.status_class }}">
+                  {{ row.status_label }}{% if let Some(score) = row.score %} · {{ score }}{% endif %}
+                </span>
+              </td>
+              <td class="py-3 pr-2">
+                {% if row.links.is_empty() %}
+                <span class="text-muted-foreground">-</span>
+                {% else %}
+                <div class="space-y-1">
+                  {% for link in row.links %}
+                  <a
+                    href="{{ link.url }}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="block text-xs text-primary hover:underline"
+                  >
+                    {{ link.label }} ↗
+                  </a>
+                  {% endfor %}
+                </div>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if meta.total_pages > 1 %}
+      <div class="mt-4 flex items-center justify-between border-t pt-4 text-sm">
+        <span class="text-muted-foreground">
+          Halaman {{ meta.page }} dari {{ meta.total_pages }} · {{ meta.total }} submission
+        </span>
+        <div class="flex gap-2">
+          {% if has_prev %}
+          <a href="/dashboard/submission?page={{ prev_page }}" class="rounded-md border px-3 py-1.5 hover:bg-accent">
+            Sebelumnya
+          </a>
+          {% endif %}
+          {% if has_next %}
+          <a href="/dashboard/submission?page={{ next_page }}" class="rounded-md border px-3 py-1.5 hover:bg-accent">
+            Berikutnya
+          </a>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

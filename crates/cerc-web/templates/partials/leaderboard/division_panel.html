@@ -1,0 +1,13 @@
+<div class="space-y-4">
+  {% if is_admin %}
+  <div id="division-tabs">
+    {% include "partials/leaderboard/division_tabs.html" %}
+  </div>
+  {% endif %}
+
+  <div id="division-leaderboard" class="rounded-xl border bg-card text-card-foreground shadow-sm">
+    <div class="p-4">
+      {% include "partials/leaderboard/table.html" %}
+    </div>
+  </div>
+</div>

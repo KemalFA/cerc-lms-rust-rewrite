@@ -1,0 +1,80 @@
+{% if entries.is_empty() %}
+<div class="flex flex-col items-center justify-center py-12 text-center">
+  <p class="text-muted-foreground">Belum ada data leaderboard.</p>
+</div>
+{% else %}
+<div class="overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead>
+      <tr class="border-b text-left text-xs uppercase tracking-wide text-muted-foreground">
+        <th class="w-16 py-2 pl-4 text-center">#</th>
+        <th class="py-2">Name</th>
+        <th class="py-2 text-center">Division</th>
+        <th class="py-2 pr-4 text-center">Points</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for entry in entries %}
+      <tr class="border-b last:border-0 {% if entry.is_current_user %}border-l-2 border-l-primary bg-primary/5 font-semibold{% endif %}">
+        <td class="py-2 pl-4 text-center">
+          {% if entry.rank == 1 %}
+          <span class="inline-flex size-6 items-center justify-center rounded-full bg-yellow-100 text-xs font-bold text-yellow-700">{{ entry.rank }}</span>
+          {% else %}
+            {% if entry.rank == 2 %}
+            <span class="inline-flex size-6 items-center justify-center rounded-full bg-gray-100 text-xs font-bold text-gray-600">{{ entry.rank }}</span>
+            {% else %}
+              {% if entry.rank == 3 %}
+              <span class="inline-flex size-6 items-center justify-center rounded-full bg-amber-100 text-xs font-bold text-amber-700">{{ entry.rank }}</span>
+              {% else %}
+              <span class="font-medium text-muted-foreground">{{ entry.rank }}</span>
+              {% endif %}
+            {% endif %}
+          {% endif %}
+        </td>
+        <td class="py-2">
+          <div class="flex items-center gap-2">
+            <span class="truncate">{{ entry.name }}</span>
+            {% if entry.is_current_user %}
+            <span class="text-xs text-primary">(You)</span>
+            {% endif %}
+          </div>
+        </td>
+        <td class="py-2 text-center">
+          {% if let Some(div) = entry.division %}
+          <span class="inline-flex items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-medium {{ div.badge_classes() }}">{{ div.label() }}</span>
+          {% else %}
+          <span class="text-xs text-muted-foreground">-</span>
+          {% endif %}
+        </td>
+        <td class="py-2 pr-4 text-center font-semibold">{{ entry.total_points }}</td>
+      </tr>
+      {% endfor %}
+
+      {% if let Some(me) = current_user_rank %}
+      <tr>
+        <td colspan="4" class="py-2 text-center text-muted-foreground">...</td>
+      </tr>
+      <tr class="border-l-2 border-l-primary bg-primary/5 font-semibold">
+        <td class="py-2 pl-4 text-center">
+          <span class="font-medium text-muted-foreground">{{ me.rank }}</span>
+        </td>
+        <td class="py-2">
+          <div class="flex items-center gap-2">
+            <span class="truncate">{{ me.name }}</span>
+            <span class="text-xs text-primary">(You)</span>
+          </div>
+        </td>
+        <td class="py-2 text-center">
+          {% if let Some(div) = me.division %}
+          <span class="inline-flex items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-medium {{ div.badge_classes() }}">{{ div.label() }}</span>
+          {% else %}
+          <span class="text-xs text-muted-foreground">-</span>
+          {% endif %}
+        </td>
+        <td class="py-2 pr-4 text-center font-semibold">{{ me.total_points }}</td>
+      </tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+{% endif %}

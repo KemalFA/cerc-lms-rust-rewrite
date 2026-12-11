@@ -1,0 +1,143 @@
+{% extends "layouts/app_shell.html" %}
+
+{% block title %}Dashboard Pembelajaran · CERC LMS{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-8">
+  <div class="space-y-6">
+    <div>
+      <h1 class="text-3xl font-bold tracking-tight">Selamat Datang, {{ first_name }}! 👋</h1>
+      <p class="text-muted-foreground">Lanjutkan perjalanan belajarmu hari ini.</p>
+    </div>
+
+    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div class="rounded-xl border bg-card p-6 text-card-foreground shadow">
+        <div class="flex items-center justify-between pb-2">
+          <h2 class="text-sm font-medium">Total Point</h2>
+          <span class="text-2xl">🏆</span>
+        </div>
+        <div class="mb-4 text-4xl font-bold">{{ total_points }}</div>
+        <p class="text-xs text-muted-foreground">Point pengalaman</p>
+      </div>
+
+      <div class="rounded-xl border bg-card p-6 text-card-foreground shadow">
+        <div class="flex items-center justify-between pb-2">
+          <h2 class="text-sm font-medium">Kursus Selesai</h2>
+          <span class="text-2xl">📚</span>
+        </div>
+        <div class="mb-4 text-4xl font-bold">{{ completed_courses }}</div>
+        <p class="text-xs text-muted-foreground">Telah diselesaikan</p>
+      </div>
+
+      <div class="rounded-xl border bg-card p-6 text-card-foreground shadow">
+        <div class="flex items-center justify-between pb-2">
+          <h2 class="text-sm font-medium">Kursus Aktif</h2>
+          <span class="text-2xl">⚡</span>
+        </div>
+        <div class="mb-4 text-4xl font-bold">{{ active_courses }}</div>
+        <p class="text-xs text-muted-foreground">Sedang dipelajari</p>
+      </div>
+
+      <div class="rounded-xl border bg-card p-6 text-card-foreground shadow">
+        <div class="flex items-center justify-between pb-2">
+          <h2 class="text-sm font-medium">Total Submission</h2>
+          <span class="text-2xl">🥇</span>
+        </div>
+        <div class="mb-4 text-4xl font-bold">{{ total_submissions }}</div>
+        <p class="text-xs text-muted-foreground">Tugas dikumpulkan</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid gap-8 lg:grid-cols-3">
+    <div class="space-y-4 lg:col-span-2">
+      <div class="flex items-center justify-between">
+        <h2 class="text-2xl font-bold tracking-tight">Lanjutkan Belajar</h2>
+        <span class="text-sm text-muted-foreground">{{ enrolled_courses.len() }} Kursus Aktif</span>
+      </div>
+
+      {% if enrolled_courses.is_empty() %}
+      <div class="flex h-full flex-1 flex-col items-center justify-center rounded-md border border-dashed p-8 text-center">
+        <h2 class="text-xl font-semibold">Belum ada kursus yang diikuti</h2>
+        <p class="mb-6 mt-2 text-center text-sm text-muted-foreground">
+          Anda belum memulai pembelajaran apapun. Pilih kursus dari roadmap kurikulum untuk memulai.
+        </p>
+        <a href="/dashboard/curriculum" class="inline-flex items-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+          Lihat Kurikulum
+        </a>
+      </div>
+      {% else %}
+      <div class="grid gap-6 sm:grid-cols-2">
+        {% for course in enrolled_courses %}
+        <div class="group relative overflow-hidden rounded-xl border bg-card text-card-foreground shadow transition-all duration-300 hover:shadow-lg">
+          <div class="relative aspect-video w-full overflow-hidden bg-muted">
+            {% if let Some(url) = course.thumbnail_url %}
+            <img src="{{ url }}" alt="Thumbnail for {{ course.title }}" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+            {% else %}
+            <div class="flex h-full w-full items-center justify-center text-4xl text-muted-foreground/40">📘</div>
+            {% endif %}
+          </div>
+          <div class="flex flex-col gap-2 p-4">
+            <a href="/dashboard/courses/{{ course.slug }}" class="line-clamp-1 text-lg font-semibold transition-colors hover:text-primary" title="{{ course.title }}">
+              {{ course.title }}
+            </a>
+            <p class="line-clamp-2 h-8 text-xs leading-relaxed text-muted-foreground">{{ course.small_description }}</p>
+
+            <div class="mt-1 space-y-2">
+              <div class="flex items-end justify-between text-sm">
+                <span class="text-xs font-medium text-muted-foreground">Progress</span>
+                <span class="font-bold text-primary">{{ course.progress_percentage }}%</span>
+              </div>
+              <div class="h-2 w-full overflow-hidden rounded-full bg-muted">
+                <div class="h-2 rounded-full bg-primary" style="width: {{ course.progress_percentage }}%"></div>
+              </div>
+              <p class="text-right text-xs text-muted-foreground">{{ course.completed_lessons }}/{{ course.total_lessons }} Lessons</p>
+            </div>
+
+            <a href="/dashboard/courses/{{ course.slug }}" class="mt-2 inline-flex w-full items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+              Continue Learning
+            </a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="lg:col-span-1">
+      <div class="rounded-xl border bg-card text-card-foreground shadow">
+        <div class="p-6">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">🕘</span>
+            <h2 class="font-semibold leading-none tracking-tight">Aktivitas Terakhir</h2>
+          </div>
+        </div>
+        <div class="p-6 pt-0">
+          {% if recent_submissions.is_empty() %}
+          <p class="py-8 text-center text-sm text-muted-foreground">Belum ada aktivitas submission.</p>
+          {% else %}
+          <div class="space-y-4">
+            {% for submission in recent_submissions %}
+            <div class="flex items-start justify-between border-b pb-4 last:border-0 last:pb-0">
+              <div class="space-y-1">
+                <p class="text-sm font-medium leading-none">{{ submission.title }}</p>
+                {% if let Some(course_title) = submission.course_title %}
+                <p class="text-xs text-muted-foreground">{{ course_title }}</p>
+                {% endif %}
+                <p class="text-xs text-muted-foreground">{{ submission.date_label }}</p>
+              </div>
+              <div class="flex flex-col items-end gap-1">
+                <span class="inline-flex items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-medium {{ submission.status_class }}">
+                  {{ submission.status_label }}
+                </span>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

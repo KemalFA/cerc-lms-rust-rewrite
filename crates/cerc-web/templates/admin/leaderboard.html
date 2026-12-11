@@ -1,0 +1,22 @@
+{% extends "layouts/app_shell.html" %}
+
+{% block title %}{{ heading }} | CERC LMS{% endblock %}
+
+{% block content %}
+<div class="space-y-4">
+  <div class="flex flex-col gap-1">
+    <h1 class="text-2xl font-bold tracking-tight">{{ heading }}</h1>
+    <p class="text-muted-foreground">{{ description }}</p>
+  </div>
+
+  {% if is_division_mode %}
+  {% include "partials/leaderboard/division_panel.html" %}
+  {% else %}
+  <div class="rounded-xl border bg-card text-card-foreground shadow-sm">
+    <div class="p-4">
+      {% include "partials/leaderboard/table.html" %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
